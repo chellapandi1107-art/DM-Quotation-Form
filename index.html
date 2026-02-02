@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DM Security Quotation</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+
+    <!-- No-Print Interface (The App) -->
+    <div class="app-container no-print">
+        <header class="app-header">
+            <h1>DM Security Quote Generator</h1>
+            <div class="actions">
+                <button onclick="window.print()" class="btn-primary">🖨️ Print / PDF</button>
+                <button onclick="exportToExcel()" class="btn-primary" style="background-color: #10b981;">📊 Export
+                    Excel</button>
+                <button onclick="resetForm()" class="btn-secondary">🔄 Reset</button>
+            </div>
+        </header>
+
+        <main class="editor-grid">
+            <!-- Settings / Meta -->
+            <section class="card">
+                <h2>Quote Details</h2>
+                <div class="form-group">
+                    <label>Quote Number</label>
+                    <input type="text" id="quoteNo" value="DMQ-011">
+                </div>
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label>Issue Date</label>
+                        <input type="date" id="issueDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Valid Through</label>
+                        <input type="date" id="validData">
+                    </div>
+                </div>
+            </section>
+
+            <!-- Receiver -->
+            <section class="card">
+                <h2>Receiver Details</h2>
+                <div class="form-group">
+                    <label>Name (School/Company)</label>
+                    <input type="text" id="receiverName" placeholder="e.g. MVM Kalaivani Matric Hr. Sec. School">
+                </div>
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="receiverAddress" rows="3" placeholder="Enter Full Address"></textarea>
+                </div>
+            </section>
+
+            <!-- Line Items -->
+            <section class="card full-width">
+                <h2>Items</h2>
+                <div id="items-container">
+                    <!-- Dynamic Items will be here -->
+                </div>
+                <button onclick="addItem()" class="btn-outline">+ Add Item</button>
+            </section>
+        </main>
+    </div>
+
+    <!-- Printable A4 Page -->
+    <div class="print-container">
+        <div class="a4-page">
+            <!-- Header -->
+            <header class="doc-header">
+                <div class="logo-area">
+                    <img src="dm_logo.png" alt="DM LOGO" id="logoImg" class="logo-image">
+                </div>
+                <div class="header-text">
+                    <h1>DM SECURITY AND MAN POWER SERVICES</h1>
+                    <h2>Security Price Quote</h2>
+                </div>
+            </header>
+
+            <!-- Meta Bar -->
+            <div class="meta-bar">
+                <div class="meta-item">
+                    <span class="label">Quote Number:</span>
+                    <span class="value" id="disp_quoteNo">DMQ-011</span>
+                </div>
+                <div class="meta-item">
+                    <span class="label">Issue Date:</span>
+                    <span class="value" id="disp_issueDate">--/--/----</span>
+                </div>
+                <div class="meta-item">
+                    <span class="label">Valid Through:</span>
+                    <span class="value" id="disp_validData">--/--/----</span>
+                </div>
+            </div>
+
+            <!-- Addresses -->
+            <div class="address-section">
+                <!-- Sender -->
+                <div class="address-block">
+                    <h3>SENDER</h3>
+                    <div class="split-row">
+                        <div class="left-col">
+                            <div class="highlight-name">DM Security And Man Power Services</div>
+                            <div>Managing Director: Mr. Dharma M</div>
+                            <div>Phone: 9043448090</div>
+                            <div>Email: dmmanpowerservice001@gmail.com</div>
+                        </div>
+                        <div class="right-col">
+                            <div class="addr-label">Address:</div>
+                            <div>Checkkanurani, Theni Main Road,<br>Madurai - 625207</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Receiver -->
+                <div class="address-block">
+                    <h3>RECEIVER</h3>
+                    <div class="split-row">
+                        <div class="left-col">
+                            <div class="highlight-name" id="disp_receiverName">Receiver Name</div>
+                        </div>
+                        <div class="right-col">
+                            <div class="addr-label">Address:</div>
+                            <div id="disp_receiverAddress">{Address Line 1}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Table -->
+            <table class="quote-table">
+                <thead>
+                    <tr>
+                        <th class="col-desc">DESCRIPTION</th>
+                        <th class="col-qty">QTY</th>
+                        <th class="col-price">UNIT PRICE</th>
+                        <th class="col-total">SUBTOTAL</th>
+                    </tr>
+                </thead>
+                <tbody id="disp_itemsBody">
+                    <!-- Rows Rendered Here -->
+                </tbody>
+            </table>
+
+            <!-- Totals -->
+            <div class="totals-section">
+                <div class="total-row">
+                    <span>Subtotal</span>
+                    <span id="disp_subtotal">Rs 0</span>
+                </div>
+                <div class="total-row final">
+                    <span>Total</span>
+                    <span id="disp_total">Rs 0</span>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="doc-footer">
+                <div class="signature">
+                    <p>Signature [MD]</p>
+                </div>
+                <div class="terms">
+                    <p><strong>Terms Condition :</strong> DM Man Power Security Services will provide trained and
+                        verified security officers for the college premises as per the agreed shifts. Payment is to be
+                        made as per the quotation, and applicable taxes will be charged extra. Any absence of personnel
+                        will be managed with immediate replacements, and all officers will maintain confidentiality and
+                        professionalism during duty hours.</p>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
